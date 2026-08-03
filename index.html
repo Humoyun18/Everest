@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVEREST — Yer yuzining tomi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #0b1120;
+    --night-deep: #060910;
+    --ice: #eaf2f5;
+    --frost: #9fc4d8;
+    --amber: #6BFC70;
+    --glow: #ffa;
+    --line: rgba(234,242,245,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--night-deep);
+    color:var(--ice);
+    font-family:'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--amber); color:var(--night-deep);}
+  a{color:inherit;text-decoration:none;}
+
+  #canvas-wrap{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100vh;
+    z-index:0;
+  }
+  #canvas-wrap canvas{display:block;}
+  #canvas-wrap::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(6,9,16,0) 0%, rgba(6,9,16,0.2) 60%, var(--night-deep) 100%);
+    pointer-events:none;
+  }
+
+  header{
+    position:fixed;
+    top:1.4rem; left:1.4rem;
+    width:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:0.6rem;
+    padding:1.1rem 1.8rem;
+    z-index:10;
+    background:rgba(11,17,32,0.55);
+    backdrop-filter:blur(14px);
+    border:1px solid var(--line);
+    border-radius:1.6rem;
+  }
+  .logo{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:1.15rem;
+    letter-spacing:0.1em;
+  }
+  nav{display:flex; flex-direction:row; gap:1.6rem; font-size:0.85rem; letter-spacing:0.05em;}
+  nav a{opacity:0.85; transition:opacity .25s ease;}
+  nav a:hover{opacity:1;}
+
+  .content{position:relative; z-index:5;}
+
+  section{
+    position:relative;
+    min-height:100vh;
+    padding:0 3rem;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  .hero{padding-top:9rem;}
+  .eyebrow{
+    display:inline-block;
+    font-size:0.78rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:1.4rem;
+    padding:0.5rem 1.1rem;
+    border:1px solid rgba(232,163,85,0.4);
+    border-radius:999px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(2.6rem, 7vw, 6.4rem);
+    line-height:1.02;
+    letter-spacing:-0.01em;
+    max-width:16ch;
+  }
+  h1 em{
+    font-style:normal;
+    color:var(--frost);
+  }
+  .hero-sub{
+    margin-top:1.8rem;
+    max-width:38ch;
+    font-size:1.05rem;
+    line-height:1.6;
+    color:rgba(234,242,245,0.75);
+  }
+  .stat-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.9rem;
+    margin-top:2.2rem;
+  }
+  .stat-chip{
+    padding:0.9rem 1.3rem;
+    border:1px solid var(--line);
+    border-radius:1.4rem;
+    background:rgba(11,17,32,0.5);
+    backdrop-filter:blur(6px);
+  }
+  .stat-chip .num{
+    font-family:'Fraunces', serif;
+    font-size:1.3rem;
+    color:var(--amber);
+    display:block;
+  }
+  .stat-chip .lbl{
+    font-size:0.72rem;
+    letter-spacing:0.05em;
+    color:rgba(234,242,245,0.6);
+  }
+  .scroll-cue{
+    position:absolute;
+    bottom:3rem; left:3rem;
+    display:flex;
+    align-items:center;
+    gap:0.8rem;
+    font-size:0.75rem;
+    letter-spacing:0.1em;
+    color:rgba(234,242,245,0.55);
+    padding:0.9rem 1.3rem;
+    border:1px solid var(--line);
+    border-radius:1.4rem;
+  }
+  .scroll-cue .stem{
+    width:1px; height:38px;
+    background:linear-gradient(var(--amber), transparent);
+  }
+
+  .divider{
+    display:block;
+    width:100%;
+    height:1px;
+    background:var(--line);
+  }
+
+  .info-section{
+    align-items:flex-start;
+    padding-top:6rem;
+    padding-bottom:6rem;
+    min-height:auto;
+  }
+  .section-label{
+    font-size:0.78rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:2rem;
+  }
+  .info-lede{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-size:clamp(1.3rem, 2.6vw, 1.9rem);
+    line-height:1.5;
+    max-width:34ch;
+    color:var(--ice);
+    margin-bottom:2.5rem;
+  }
+  .info-lede .accent{color:var(--glow); font-style:italic; font-weight:500;}
+
+  .fact-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:1rem;
+    width:100%;
+  }
+  .fact-card{
+    background:rgba(15,22,38,0.6);
+    border:1px solid var(--line);
+    border-radius:1.6rem;
+    padding:1.8rem 1.7rem;
+    transition:transform .3s ease, border-color .3s ease;
+  }
+  .fact-card:hover{transform:translateY(-4px); border-color:rgba(232,163,85,0.4);}
+  .fact-title{
+    font-family:'Fraunces', serif;
+    font-size:1.15rem;
+    font-weight:500;
+    margin-bottom:0.6rem;
+    color:var(--amber);
+  }
+  .fact-desc{
+    font-size:0.88rem;
+    color:rgba(234,242,245,0.68);
+    line-height:1.55;
+  }
+
+  /* Camps timeline */
+  .camp-list{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:1.6rem;
+    overflow:hidden;
+  }
+  .camp-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:1.3rem 1.8rem;
+    border-bottom:1px solid var(--line);
+    background:rgba(15,22,38,0.5);
+  }
+  .camp-row:last-child{border-bottom:none; background:rgba(232,163,85,0.08);}
+  .camp-name{
+    display:flex;
+    align-items:center;
+    gap:0.9rem;
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;
+  }
+  .camp-dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--glow);
+    box-shadow:0 0 10px var(--glow);
+    flex-shrink:0;
+  }
+  .camp-alt{
+    font-size:0.85rem;
+    color:rgba(234,242,245,0.55);
+    letter-spacing:0.03em;
+  }
+
+  .danger-list{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    width:100%;
+  }
+
+  footer{
+    min-height:auto;
+    padding-top:5rem;
+    padding-bottom:3rem;
+  }
+  footer h2{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1.8rem, 4.5vw, 3rem);
+    max-width:20ch;
+    margin-bottom:1.4rem;
+  }
+  footer p{
+    max-width:42ch;
+    color:rgba(234,242,245,0.65);
+    font-size:0.95rem;
+    line-height:1.6;
+    margin-bottom:2.5rem;
+  }
+  .contact-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:2rem;
+    border-top:1px solid var(--line);
+    padding-top:2rem;
+  }
+  .contact-link{
+    font-size:1.05rem;
+    padding:0.9rem 1.8rem;
+    border:1px solid var(--amber);
+    border-radius:999px;
+    transition:background .25s ease, color .25s ease;
+  }
+  .contact-link:hover{
+    background:var(--amber);
+    color:var(--night-deep);
+  }
+  .fine-print{
+    font-size:0.75rem;
+    color:rgba(234,242,245,0.4);
+    letter-spacing:0.04em;
+  }
+
+  @media (max-width:640px){
+    header{padding:1.4rem 1.4rem;}
+    section{padding:0 1.4rem;}
+    .scroll-cue{display:none;}
+    nav{gap:1.2rem; font-size:0.75rem;}
+    .camp-row{padding:1rem 1.2rem;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap"></div>
+
+<header>
+  <div class="logo">EVEREST</div>
+  <nav>
+    <a href="#geografiya">Geografiya</a>
+    <a href="#tarix">Tarix</a>
+    <a href="#lagerlar">Lagerlar</a>
+    <a href="#xavflar">Xavflar</a>
+  </nav>
+</header>
+
+<div class="content">
+
+  <section class="hero">
+    <div class="eyebrow">Mahalangir Himolay tizmasi — Nepal / Xitoy</div>
+    <h1>Everest — sayyoramizning <em>eng baland</em> nuqtasi.</h1>
+    <p class="hero-sub">Nepalcha nomi bilan Sagarmatha, tibetcha nomi bilan Chomolungma. Dengiz sathidan 8 848,86 metr balandlikda joylashgan bu cho'qqi ming yillar davomida insoniyatni o'ziga chorlab kelmoqda.</p>
+    <div class="stat-row">
+      <div class="stat-chip"><span class="num">8 848,86 m</span><span class="lbl">Rasmiy balandlik (2020)</span></div>
+      <div class="stat-chip"><span class="num">1953</span><span class="lbl">Birinchi muvaffaqiyatli chiqish</span></div>
+      <div class="stat-chip"><span class="num">−60°C</span><span class="lbl">Qishki eng past harorat</span></div>
+    </div>
+    <div class="scroll-cue"><div class="stem"></div>PASTGA SURING</div>
+  </section>
+
+  <span class="divider"></span>
+
+  <section class="info-section" id="geografiya">
+    <div class="section-label">Geografiya</div>
+    <p class="info-lede">Everest <span class="accent">Mahalangir Himolay</span> tizmasining bir qismi bo'lib, Nepal va Xitoyga qarashli Tibet mintaqasi chegarasida joylashgan.</p>
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-title">Joylashuvi</div>
+        <div class="fact-desc">Cho'qqi Nepal—Xitoy davlat chegarasidan o'tadi. Janubiy tomoni Nepalning Sagarmatha Milliy bog'ida, shimoliy tomoni Tibet avtonom rayonida joylashgan.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-title">Balandlik tarixi</div>
+        <div class="fact-desc">1955-yilgi Hindiston tadqiqotida 8 848 m deb belgilangan. 2020-yilda Nepal va Xitoyning birgalikdagi GPS o'lchovi 8 848,86 metrni rasman tasdiqladi.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-title">Qor va qoya balandligi</div>
+        <div class="fact-desc">Cho'qqidagi doimiy qor-muz qatlami taxminan 3,5 metr qalinlikda. Qoya balandligi 8 844,43 metr, qor bilan birga esa 8 848,86 metr.</div>
+      </div>
+    </div>
+  </section>
+
+  <span class="divider"></span>
+
+  <section class="info-section" id="tarix">
+    <div class="section-label">Tarix</div>
+    <p class="info-lede">Bir asrdan ortiq davom etgan urinishlardan so'ng, 1953-yilda inson birinchi marta <span class="accent">dunyo tomiga</span> qadam qo'ydi.</p>
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-title">1953 — Birinchi chiqish</div>
+        <div class="fact-desc">29-may kuni Edmund Hillary (Yangi Zelandiya) va Tenzing Norgay (Nepal/Sherpa) Janubiy Col yo'nalishi orqali cho'qqiga birinchi bo'lib chiqishdi.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-title">1975 — Birinchi ayol</div>
+        <div class="fact-desc">Yaponiyalik alpinist Junko Tabei Everest cho'qqisiga chiqqan birinchi ayol sifatida tarixga kirdi.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-title">1978 — Kislorodsiz</div>
+        <div class="fact-desc">Reinhold Messner va Peter Habeler qo'shimcha kislorodsiz cho'qqiga chiqib, alpinizm tarixida yangi standart o'rnatishdi.</div>
+      </div>
+    </div>
+  </section>
+
+  <span class="divider"></span>
+
+  <section class="info-section" id="lagerlar">
+    <div class="section-label">Yo'l bo'ylab lagerlar</div>
+    <p class="info-lede">Janubiy (Nepal) marshrut bo'ylab alpinistlar balandlikka moslashish uchun bir necha lagerda to'xtashadi.</p>
+    <div class="camp-list">
+      <div class="camp-row">
+        <div class="camp-name"><span class="camp-dot"></span>Bazaviy lager</div>
+        <div class="camp-alt">≈ 5 364 m</div>
+      </div>
+      <div class="camp-row">
+        <div class="camp-name"><span class="camp-dot"></span>1-lager — Khumbu muzligidan yuqorida</div>
+        <div class="camp-alt">≈ 6 065 m</div>
+      </div>
+      <div class="camp-row">
+        <div class="camp-name"><span class="camp-dot"></span>2-lager — G'arbiy sirq</div>
+        <div class="camp-alt">≈ 6 500 m</div>
+      </div>
+      <div class="camp-row">
+        <div class="camp-name"><span class="camp-dot"></span>3-lager — Lhotse devori</div>
+        <div class="camp-alt">≈ 7 200 m</div>
+      </div>
+      <div class="camp-row">
+        <div class="camp-name"><span class="camp-dot"></span>4-lager — Janubiy Col</div>
+        <div class="camp-alt">≈ 7 920 m</div>
+      </div>
+      <div class="camp-row">
+        <div class="camp-name"><span class="camp-dot"></span>Cho'qqi</div>
+        <div class="camp-alt">8 848,86 m</div>
+      </div>
+    </div>
+  </section>
+
+  <span class="divider"></span>
+
+  <section class="info-section" id="xavflar">
+    <div class="section-label">Xavflar</div>
+    <p class="info-lede">Everestga chiqish insoniyat bilishi mumkin bo'lgan eng og'ir jismoniy sinovlardan biri — bu yerda tabiat afv etmaydi.</p>
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-title">"O'lim zonasi"</div>
+        <div class="fact-desc">8 000 metrdan yuqorida havodagi kislorod dengiz sathidagiga nisbatan uchdan bir qismini tashkil qiladi. Tana bu balandlikda sekin-asta zaiflasha boshlaydi.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-title">Khumbu muzligi</div>
+        <div class="fact-desc">Bazaviy lagerdan keyingi eng xavfli qism — doimo harakatlanuvchi muz bloklari va chuqur yoriqlar bilan to'la.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-title">Ob-havo va shamol</div>
+        <div class="fact-desc">Cho'qqi yaqinida shamol tezligi soatiga 200 km dan oshishi mumkin. Chiqish odatda faqat aprel—may oylaridagi qisqa "tinch" oynada amalga oshiriladi.</div>
+      </div>
+    </div>
+  </section>
+
+  <span class="divider"></span>
+
+  <footer>
+    <div class="section-label">Bugungi kun</div>
+    <h2>Ming yillar davomida turgan tog', bugun ham o'zgarib bormoqda.</h2>
+    <p>Iqlim o'zgarishi Everest atrofidagi muzliklarni erishiga sabab bo'lmoqda, bu esa mintaqadagi suv resurslariga ta'sir qilmoqda. Har yili minglab alpinistlar va sayyohlar bu tog'ga intiladi — ammo cho'qqi hamon o'z sirlarini to'liq ochmagan.</p>
+    <div class="contact-row">
+      <a class="contact-link" href="#geografiya">Qayta yuqoriga qarash</a>
+      <div class="fine-print">Manba: Nepal—Xitoy 2020-yilgi qo'shma o'lchov e'loni</div>
+    </div>
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const wrap = document.getElementById('canvas-wrap');
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0b1120, 0.045);
+
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 1.2, 9);
+
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  wrap.appendChild(renderer.domElement);
+
+  // Starfield
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 500;
+  const starPos = new Float32Array(starCount*3);
+  for(let i=0;i<starCount;i++){
+    starPos[i*3] = (Math.random()-0.5)*40;
+    starPos[i*3+1] = Math.random()*14 - 1;
+    starPos[i*3+2] = (Math.random()-0.5)*40 - 5;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({color:0xeaf2f5, size:0.03, transparent:true, opacity:0.55});
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x2a3550, 0.85));
+  const moon = new THREE.DirectionalLight(0x9fc4d8, 0.9);
+  moon.position.set(-5, 8, 4);
+  scene.add(moon);
+  const warm = new THREE.PointLight(0xe8a355, 1.1, 25);
+  warm.position.set(3, 2, 6);
+  scene.add(warm);
+
+  // ---- Procedural low-poly mountain (Everest) ----
+  const mountainGroup = new THREE.Group();
+  scene.add(mountainGroup);
+
+  function rand(seed){ return function(){ seed = (seed*9301+49297) % 233280; return seed/233280; }; }
+  const rng = rand(42);
+
+  const radialSegs = 22;
+  const heightSegs = 10;
+  const peakHeight = 5.4;
+  const baseRadius = 4.6;
+  const geo = new THREE.ConeGeometry(baseRadius, peakHeight, radialSegs, heightSegs, true);
+  const pos = geo.attributes.position;
+  const colors = [];
+  const snowColor = new THREE.Color(0xdfe6e9);
+  const rockColorLow = new THREE.Color(0x161418);
+  const rockColorMid = new THREE.Color(0x2e2b30);
+
+  for(let i=0;i<pos.count;i++){
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const heightRatio = (y + peakHeight/2) / peakHeight; // 0 base -> 1 tip
+    const noise = (rng()-0.5) * (1 - heightRatio) * 1.3;
+    const radial = Math.sqrt(x*x+z*z);
+    const angle = Math.atan2(z,x);
+    const newRadial = Math.max(radial + noise, 0);
+    const nx = Math.cos(angle) * newRadial;
+    const nz = Math.sin(angle) * newRadial;
+    const ny = y + (rng()-0.5) * 0.25 * (1-heightRatio);
+    pos.setXYZ(i, nx, ny, nz);
+
+    let c;
+    if(heightRatio > 0.78){
+      c = snowColor;
+    } else if(heightRatio > 0.6){
+      c = rockColorMid.clone().lerp(snowColor, (heightRatio-0.6)/0.18);
+    } else {
+      c = rockColorLow.clone().lerp(rockColorMid, heightRatio/0.6);
+    }
+    colors.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+
+  const mountainMat = new THREE.MeshStandardMaterial({
+    vertexColors:true,
+    flatShading:true,
+    roughness:0.85,
+    metalness:0.05
+  });
+  const mountain = new THREE.Mesh(geo, mountainMat);
+  mountain.position.y = -1.6;
+  mountainGroup.add(mountain);
+
+  // Secondary smaller ridge behind for depth
+  const geo2 = new THREE.ConeGeometry(3.2, 3.4, 16, 6, true);
+  const pos2 = geo2.attributes.position;
+  const colors2 = [];
+  for(let i=0;i<pos2.count;i++){
+    const x = pos2.getX(i), y = pos2.getY(i), z = pos2.getZ(i);
+    const heightRatio = (y + 1.7) / 3.4;
+    const noise = (rng()-0.5) * (1-heightRatio) * 0.9;
+    const radial = Math.sqrt(x*x+z*z);
+    const angle = Math.atan2(z,x);
+    const newRadial = Math.max(radial + noise, 0);
+    pos2.setXYZ(i, Math.cos(angle)*newRadial, y, Math.sin(angle)*newRadial);
+    const c = heightRatio > 0.55 ? snowColor.clone().multiplyScalar(0.55) : rockColorLow.clone().multiplyScalar(0.6);
+    colors2.push(c.r,c.g,c.b);
+  }
+  geo2.setAttribute('color', new THREE.Float32BufferAttribute(colors2, 3));
+  geo2.computeVertexNormals();
+  const ridge = new THREE.Mesh(geo2, new THREE.MeshStandardMaterial({vertexColors:true, flatShading:true, roughness:0.9}));
+  ridge.position.set(-4.2, -2.0, -3.5);
+  mountainGroup.add(ridge);
+
+  // ---- Glow markers (camps) ----
+  function makeGlowSprite(color, size){
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(64,64,0,64,64,64);
+    grad.addColorStop(0, color + 'ff');
+    grad.addColorStop(0.4, color + '88');
+    grad.addColorStop(1, color + '00');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,128,128);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending});
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(size,size,1);
+    return sprite;
+  }
+
+  const glowPoints = [
+    {x: 0.3, y: -1.6+peakHeight/2-0.05, z: 0.1, c:'#ffcf9c', size:0.55},   // summit
+    {x: 1.6, y: 0.4, z: 1.4, c:'#ff8a5c', size:0.4},
+    {x: -1.8, y: -0.6, z: 1.9, c:'#ff8a5c', size:0.38},
+    {x: 2.2, y: -1.5, z: 2.6, c:'#e8a355', size:0.4},
+    {x: -2.6, y: -2.1, z: 2.2, c:'#e8a355', size:0.36},
+    {x: 0.4, y: -3.0, z: 3.4, c:'#ffcf9c', size:0.5}
+  ];
+  const glowSprites = [];
+  glowPoints.forEach(p=>{
+    const s = makeGlowSprite(p.c, p.size);
+    s.position.set(p.x, p.y, p.z);
+    s.userData = { base: p.size, phase: Math.random()*Math.PI*2 };
+    mountainGroup.add(s);
+    glowSprites.push(s);
+  });
+
+  mountainGroup.position.set(0.5, 0, -1);
+  mountainGroup.rotation.y = 0.4;
+
+  // Mouse parallax
+  let mouseX = 0, mouseY = 0;
+  let targetRotY = 0, targetRotX = 0;
+  window.addEventListener('mousemove', (e)=>{
+    mouseX = (e.clientX / window.innerWidth) - 0.5;
+    mouseY = (e.clientY / window.innerHeight) - 0.5;
+    targetRotY = 0.4 + mouseX * 0.25;
+    targetRotX = mouseY * 0.08;
+  });
+
+  // Scroll-driven slow rotation
+  let scrollTarget = 0, scrollY = 0;
+  window.addEventListener('scroll', ()=>{
+    scrollTarget = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+  });
+
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    scrollY += (scrollTarget - scrollY) * 0.05;
+
+    mountainGroup.rotation.y += (targetRotY + scrollY*Math.PI*1.1 - mountainGroup.rotation.y) * 0.03;
+    mountainGroup.rotation.x += (targetRotX - mountainGroup.rotation.x) * 0.04;
+
+    glowSprites.forEach(s=>{
+      const pulse = 1 + Math.sin(t*1.6 + s.userData.phase) * 0.28;
+      s.scale.set(s.userData.base*pulse, s.userData.base*pulse, 1);
+    });
+
+    camera.position.y = 1.2 - scrollY * 2.4;
+    camera.lookAt(0, -scrollY*1.2, 0);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+
+</body>
+</html>
